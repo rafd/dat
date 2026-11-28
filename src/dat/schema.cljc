@@ -20,6 +20,9 @@
       [:enum :dat.unique/identity]]
      [:dat/no-history {:optional true} :boolean]
      [:dat/component? {:optional true} :boolean]
+     ;; for non-rel attrs; rels take cardinality from :dat/rel
+     [:dat/cardinality {:optional true}
+      [:enum :dat.cardinality/one :dat.cardinality/many]]
      [:dat/spec {:optional true} :any]
      [:dat/rel {:optional true}
       [:tuple
@@ -97,7 +100,10 @@
                                        :dat.rel/many
                                        :db.cardinality/many
                                        nil)
-                                     :db.cardinality/one)
+                                     (case (:dat/cardinality o)
+                                       :dat.cardinality/many
+                                       :db.cardinality/many
+                                       :db.cardinality/one))
                    :db/noHistory (when (and (= db-type :dat.db/datomic)
                                             (:dat/no-history o))
                                    true)
@@ -121,5 +127,10 @@
 
  ;; datascript has no value types
  (->db-schema :dat.db/datascript {:entity/file {:file/data {:dat/type :db.type/bytes}}})
- := {:file/data {:db/cardinality :db.cardinality/one}})
+ := {:file/data {:db/cardinality :db.cardinality/one}}
+
+ "non-rel attrs can be cardinality many"
+ (->db-schema :dat.db/datascript {:entity/post {:post/tags {:dat/type :db.type/keyword
+                                                            :dat/cardinality :dat.cardinality/many}}})
+ := {:post/tags {:db/cardinality :db.cardinality/many}})
 
