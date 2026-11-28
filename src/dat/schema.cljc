@@ -107,9 +107,7 @@
                    :db/noHistory (when (and (= db-type :dat.db/datomic)
                                             (:dat/no-history o))
                                    true)
-                   :db/isComponent (when (and (#{:dat.db/datalevin
-                                                 :dat.db/datomic} db-type)
-                                              (:dat/component? o))
+                   :db/isComponent (when (:dat/component? o)
                                      true)}
                    util/remove-nil-vals)))
        ((fn [vals]
@@ -132,5 +130,12 @@
  "non-rel attrs can be cardinality many"
  (->db-schema :dat.db/datascript {:entity/post {:post/tags {:dat/type :db.type/keyword
                                                             :dat/cardinality :dat.cardinality/many}}})
- := {:post/tags {:db/cardinality :db.cardinality/many}})
+ := {:post/tags {:db/cardinality :db.cardinality/many}}
+
+ "components on all db types"
+ (->db-schema :dat.db/datascript {:entity/user {:user/posts {:dat/rel [:dat.rel/many :entity/post :post/id]
+                                                             :dat/component? true}}})
+ := {:user/posts {:db/valueType :db.type/ref
+                  :db/cardinality :db.cardinality/many
+                  :db/isComponent true}})
 
